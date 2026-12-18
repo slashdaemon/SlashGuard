@@ -4,7 +4,7 @@
 
 SlashGuard is a small client-side mod for **Minecraft 1.20.5 through 1.21.11** on **Fabric and NeoForge** (NeoForge from 1.20.6). It is a guard, not a general antivirus: it neutralises a specific, known class of attack and reports when it does so.
 
-> **Status (December 2026).** SlashGuard mitigates **Minecraft2Shell**, a bug in the FreeType font library that a malicious resource pack could use to run code. The affected Minecraft versions still ship the buggy library and have no official patch. **No working public exploit is known for Minecraft 1.20.5–1.21.11 as of this date** — the published proof of concept targets a newer library version (FreeType 2.14.3, shipped by Minecraft 26.x) and reportedly does not work against the 2.13.2 that these versions ship. SlashGuard exists because the underlying library is still unpatched, not because an attack is currently in the wild.
+> **Status (December 2026).** SlashGuard mitigates **Minecraft2Shell**, a bug in the FreeType font library that a malicious resource pack could use to run code. The affected Minecraft versions still ship the buggy library and have no official patch. **No working public exploit is known for Minecraft 1.20.5–1.21.11 as of this date** — the [published proof of concept](https://github.com/bikini/minecraft2shell) is built for one binary, the FreeType 2.14.3 in Minecraft 26.3 for Windows, and its memory offsets and code addresses do not carry over. The bug itself does: FreeType 2.13.2, which these versions ship, has the same unchecked `Ins_SHZ` loop. SlashGuard exists because the underlying library is still unpatched, not because an attack is currently in the wild.
 
 ## The problem
 
