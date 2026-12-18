@@ -11,6 +11,7 @@
     "issues": "https://github.com/slashdaemon/slashguard/issues"
   },
   "license": "MIT",
+  "icon": "slashguard.png",
   "environment": "client",
   "entrypoints": {
     "client": ["dev.blockacademy.slashguard.fabric.SlashGuardFabric"]

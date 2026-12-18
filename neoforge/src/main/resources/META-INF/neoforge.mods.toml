@@ -9,6 +9,7 @@ version = "${version}"
 displayName = "SlashGuard"
 authors = "Slash"
 displayURL = "https://github.com/slashdaemon/slashguard"
+logoFile = "slashguard.png"
 # Client-only: the server never needs it and vanilla/other clients can join either way
 displayTest = "IGNORE_ALL_VERSION"
 description = '''
