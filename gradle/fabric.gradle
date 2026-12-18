@@ -13,8 +13,10 @@ base {
 
 sourceSets {
     main {
-        java.srcDirs = ["${root}/common/src/main/java", "${root}/common/src/${project.glyph_era}/java",
-                        "${root}/fabric/src/main/java"]
+        java.srcDirs = ["${root}/common/src/main/java", "${root}/fabric/src/main/java"]
+        // glyph_era (getglyph / loadglyph) holds TrueTypeGlyphProviderMixin, the metrics pass. Everything
+        // else is shared: the attribution mixin names no Minecraft type that differs across the range.
+        java.srcDir("${root}/common/src/${project.glyph_era}/java")
         resources.srcDirs = ["${root}/common/src/main/resources", "${root}/fabric/src/main/resources"]
     }
 }
@@ -44,7 +46,7 @@ jar {
 }
 
 remapJar {
-    // fonthintguard-1.1.0-fabric-1.20.5-1.21.8.jar
+    // slashguard-1.2.0-fabric-1.20.5-1.21.1.jar
     archiveFileName = "${project.archives_base_name}-${project.mod_version}-fabric-${project.range_label}.jar"
 }
 

@@ -17,7 +17,7 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.10.0'
 }
 
-rootProject.name = 'fonthintguard'
+rootProject.name = 'slashguard'
 
 // One shared source tree (common/ + fabric/ + neoforge/), five jars. Each versions/<name>/ is a
 // build.gradle + gradle.properties: the Minecraft version it compiles against, its glyph era and the

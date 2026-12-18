@@ -1,0 +1,10 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "slashguard:plain.ttf",
+      "size": 16.0,
+      "oversample": 2.0
+    }
+  ]
+}

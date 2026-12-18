@@ -38,3 +38,9 @@ smoke/runs/
 smoke/.gradle/
 smoke/*/build/
 smoke/*/.gradle/
+
+# Local working notes and design sources (not published)
+STATUS.md
+RESUME.md
+GOTO-PRODUCTION.md
+assets/*.psd

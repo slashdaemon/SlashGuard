@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.blockacademy.slashguard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientTickMixin",
+    "FontResourceStackMixin",
+    "NativeImageMixin",
+    "TrueTypeGlyphProviderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

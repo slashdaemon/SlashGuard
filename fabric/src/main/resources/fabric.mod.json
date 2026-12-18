@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "id": "fonthintguard",
+  "id": "slashguard",
   "version": "${version}",
-  "name": "Font Hinting Guard",
-  "description": "Turns off TrueType font hinting so a malicious font in a resource pack can't reach FreeType's hinting interpreter (the \"Minecraft2Shell\" bug). Minecraft 1.20.5 through 1.21.11 ship FreeType 2.13.2, which Mojang has not patched there.",
+  "name": "SlashGuard",
+  "description": "SlashGuard protects you from malicious resource packs, and tells you when it does. It disables TrueType font hinting wherever Minecraft 1.20.5 through 1.21.11 loads glyphs, so a booby-trapped font cannot reach FreeType's hinting interpreter (the \"Minecraft2Shell\" bug, fixed upstream in FreeType 2.15.0 but not backported to these versions). It reports which resource packs it neutralised and never sends data anywhere.",
   "authors": ["Slash"],
   "contact": {
-    "homepage": "https://github.com/slashdaemon/fonthintguard",
-    "sources": "https://github.com/slashdaemon/fonthintguard",
-    "issues": "https://github.com/slashdaemon/fonthintguard/issues"
+    "homepage": "https://github.com/slashdaemon/slashguard",
+    "sources": "https://github.com/slashdaemon/slashguard",
+    "issues": "https://github.com/slashdaemon/slashguard/issues"
   },
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.blockacademy.fonthintguard.fabric.FontHintGuardFabric"]
+    "client": ["dev.blockacademy.slashguard.fabric.SlashGuardFabric"]
   },
-  "mixins": ["fonthintguard.mixins.json"],
+  "mixins": ["slashguard.mixins.json"],
   "depends": {
     "fabricloader": ">=0.15.0",
     "minecraft": "${minecraft_dep}",

@@ -4,8 +4,9 @@ plugins {
     id 'fabric-loom' version '1.13.6' apply false
 }
 
-// The root project runs the FreeType unit tests. They need only HintFlags (no Minecraft), so main
-// compiles just that one shared file; the mod jars come from versions/*.
+// The root project runs the unit tests. main compiles only the shared files that use no Minecraft
+// classes (HintFlags, the sfnt reader, the font-definition reader and the scan/summary state); the
+// mod jars come from versions/*.
 
 allprojects {
     version = project.mod_version
@@ -29,7 +30,10 @@ sourceSets {
     main {
         java {
             srcDirs = ['common/src/main/java']
-            include 'dev/blockacademy/fonthintguard/HintFlags.java'
+            include 'dev/blockacademy/slashguard/HintFlags.java'
+            include 'dev/blockacademy/slashguard/alert/SfntTables.java'
+            include 'dev/blockacademy/slashguard/alert/FontDefinitionFile.java'
+            include 'dev/blockacademy/slashguard/alert/FontScan.java'
         }
         resources.srcDirs = []
     }
@@ -50,6 +54,8 @@ def lwjglNatives = {
 }()
 
 dependencies {
+    // Gson as Minecraft 1.20.5-1.21.11 ship it (FontDefinitionFile); provided by the game at runtime
+    implementation 'com.google.code.gson:gson:2.10.1'
     testImplementation "org.lwjgl:lwjgl:${project.lwjgl_version}"
     testImplementation "org.lwjgl:lwjgl-freetype:${project.lwjgl_version}"
     testRuntimeOnly "org.lwjgl:lwjgl:${project.lwjgl_version}:${lwjglNatives}"

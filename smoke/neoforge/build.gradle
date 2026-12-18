@@ -11,6 +11,11 @@ neoForge {
         client {
             client()
             gameDirectory = file(property('gamedir'))
+            // run.sh WORLD=...: join that save directly, so the in-world chat message can be checked
+            def world = findProperty('quickplay')
+            if (world) {
+                programArguments.addAll('--quickPlaySingleplayer', world.toString())
+            }
         }
     }
 }

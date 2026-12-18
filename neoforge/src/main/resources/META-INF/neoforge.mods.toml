@@ -1,31 +1,31 @@
 modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "MIT"
-issueTrackerURL = "https://github.com/slashdaemon/fonthintguard/issues"
+issueTrackerURL = "https://github.com/slashdaemon/slashguard/issues"
 
 [[mods]]
-modId = "fonthintguard"
+modId = "slashguard"
 version = "${version}"
-displayName = "Font Hinting Guard"
+displayName = "SlashGuard"
 authors = "Slash"
-displayURL = "https://github.com/slashdaemon/fonthintguard"
+displayURL = "https://github.com/slashdaemon/slashguard"
 # Client-only: the server never needs it and vanilla/other clients can join either way
 displayTest = "IGNORE_ALL_VERSION"
 description = '''
-Turns off TrueType font hinting so a malicious font in a resource pack can't reach FreeType's hinting interpreter (the "Minecraft2Shell" bug). Minecraft 1.20.5 through 1.21.11 ship FreeType 2.13.2, which Mojang has not patched there.
+SlashGuard protects you from malicious resource packs, and tells you when it does. It disables TrueType font hinting wherever Minecraft 1.20.5 through 1.21.11 loads glyphs, so a booby-trapped font cannot reach FreeType's hinting interpreter (the "Minecraft2Shell" bug, fixed upstream in FreeType 2.15.0 but not backported to these versions). It reports which resource packs it neutralised and never sends data anywhere.
 '''
 
 [[mixins]]
-config = "fonthintguard.mixins.json"
+config = "slashguard.mixins.json"
 
-[[dependencies.fonthintguard]]
+[[dependencies.slashguard]]
 modId = "neoforge"
 type = "required"
 versionRange = "${neoforge_range}"
 ordering = "NONE"
 side = "CLIENT"
 
-[[dependencies.fonthintguard]]
+[[dependencies.slashguard]]
 modId = "minecraft"
 type = "required"
 versionRange = "${minecraft_range}"

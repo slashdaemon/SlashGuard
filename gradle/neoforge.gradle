@@ -9,8 +9,10 @@ base {
 
 sourceSets {
     main {
-        java.srcDirs = ["${root}/common/src/main/java", "${root}/common/src/${project.glyph_era}/java",
-                        "${root}/neoforge/src/main/java"]
+        java.srcDirs = ["${root}/common/src/main/java", "${root}/neoforge/src/main/java"]
+        // glyph_era (getglyph / loadglyph) holds TrueTypeGlyphProviderMixin, the metrics pass. Everything
+        // else is shared: the attribution mixin names no Minecraft type that differs across the range.
+        java.srcDir("${root}/common/src/${project.glyph_era}/java")
         resources.srcDirs = ["${root}/common/src/main/resources", "${root}/neoforge/src/main/resources"]
     }
     // Empty source set for runVanillaClient: a classpath with Minecraft but none of this mod
@@ -18,7 +20,7 @@ sourceSets {
 }
 
 jar {
-    // fonthintguard-1.1.0-neoforge-1.20.6-1.21.1.jar
+    // slashguard-1.2.0-neoforge-1.20.6-1.21.1.jar
     archiveVersion = "${project.mod_version}-neoforge-${project.range_label}"
     from("${root}/LICENSE") {
         rename { "${it}_${project.archives_base_name}" }
@@ -48,7 +50,7 @@ neoForge {
     }
 
     mods {
-        fonthintguard {
+        slashguard {
             sourceSet sourceSets.main
         }
     }

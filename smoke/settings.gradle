@@ -14,5 +14,5 @@ plugins {
 // Boot test harness, separate from the main build: smoke/run.sh starts one real client per Minecraft
 // version / NeoForge line with a shipped jar from dist/ and the canary font pack. -Ploader picks the
 // one project to configure, so a Fabric run never sets up NeoForge and the other way round.
-rootProject.name = 'fonthintguard-smoke'
+rootProject.name = 'slashguard-smoke'
 include providers.gradleProperty('loader').getOrElse('fabric')
