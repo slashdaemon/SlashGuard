@@ -7,8 +7,8 @@ guard as before, renamed, with a multi-guard architecture and an alert layer on 
 
 - **Renamed to SlashGuard.** Mod ID `slashguard` (Fabric and NeoForge), Java package
   `dev.blockacademy.slashguard`, mixin config `slashguard.mixins.json`, log prefix `[SlashGuard]`,
-  jars `slashguard-1.2.0-<loader>-<range>.jar`. There is no `fonthintguard` alias: the earlier
-  builds below were internal research and were never adopted by any pack.
+  jars `slashguard-1.2.0-<loader>-<range>.jar`. There is no `fonthintguard` alias: earlier
+  internal builds were research only and were never adopted by any pack.
 - **Multi-guard architecture.** Each unpatched issue is a `Guard` (`id`, `applies()`, `check()`), run
   by a registry at startup. A guard that applies must apply or the game stops; a guard that does not
   apply logs `skipped (<reason>)` and never fails startup. Font hinting is guard #1 (`font-hinting`).
@@ -17,6 +17,8 @@ guard as before, renamed, with a multi-guard architecture and an alert layer on 
   packs, saying which came from the server you joined and which you installed. The first time you are
   in a world each launch, one chat message repeats the protection line and the latest summary; later
   reloads with a summary add one chat line each. Vanilla is never named. Nothing leaves the machine.
+- **Mod icon.** SlashGuard now shows its shield in the mod list (NeoForge's Mods screen, Mod Menu
+  on Fabric).
 - Startup log line is now per guard:
   `[SlashGuard] font-hinting: applied (2 sites, flags 0x8002)`.
 - Same five jars and same Minecraft support: Fabric 1.20.5–1.21.1, 1.21.2–1.21.8 and 1.21.9–1.21.11;

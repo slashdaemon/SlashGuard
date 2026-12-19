@@ -1,0 +1,66 @@
+name: Publish to stores
+
+# Uploads the five jars of an existing GitHub release (tag v<version>) to Modrinth and/or CurseForge,
+# one store version per jar, with the CHANGELOG.md section as the changelog. Started by hand only.
+#
+# GitHub-hosted runner on purpose: CurseForge uploads never go out from the home connection (owner's
+# rule, 2026-12-07). Never re-upload a jar CurseForge already has; to resume after a failure, pass
+# only the jars that did not upload. Order: GitHub release -> Modrinth -> CurseForge, dry run first.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Mod version; the v<version> GitHub release must hold all five jars"
+        required: true
+      store:
+        description: "Which store"
+        type: choice
+        options: [modrinth, curseforge, both]
+        default: modrinth
+      only:
+        description: "Comma-separated jar labels, e.g. fabric-1.21.2-1.21.8 (blank = all five)"
+        default: ""
+      dry_run:
+        description: "Print what would be uploaded; upload nothing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: publish-stores
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      V: ${{ inputs.version }}
+      STORE: ${{ inputs.store }}
+      ONLY: ${{ inputs.only }}
+      DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the release jars
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release
+          gh release download "v$V" --repo "$GITHUB_REPOSITORY" --pattern '*.jar' --dir release
+          ls -l release
+          sha256sum release/*.jar
+
+      - name: Modrinth
+        if: inputs.store == 'modrinth' || inputs.store == 'both'
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: python3 scripts/publish.py --store modrinth --version "$V" --jars release --only "$ONLY" $DRY
+
+      - name: CurseForge
+        if: inputs.store == 'curseforge' || inputs.store == 'both'
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: python3 scripts/publish.py --store curseforge --version "$V" --jars release --only "$ONLY" $DRY
