@@ -1,0 +1,7 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle'
+}
+
+// Built by the separate Forge build (forge/settings.gradle), not the main one.
+apply from: "${rootDir}/../gradle/forge.gradle"

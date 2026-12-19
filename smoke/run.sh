@@ -4,6 +4,7 @@
 #
 #   smoke/run.sh fabric   <mc version>       <jar>     e.g. smoke/run.sh fabric 1.21.4 dist/slashguard-1.2.0-fabric-1.21.2-1.21.8.jar
 #   smoke/run.sh neoforge <neoforge version> <jar>     e.g. smoke/run.sh neoforge 21.4.161 dist/...-neoforge-1.21.2-1.21.11.jar
+#   smoke/run.sh forge    <mc>-<forge version>   <jar>   e.g. smoke/run.sh forge 1.21.4-54.1.22 dist/...-forge-1.21.3-1.21.11.jar
 #
 # PASS: the mod logged its startup check, resources finished loading, the client was still alive with
 # no crash report SETTLE seconds later, and the alert layer reported exactly once, naming the canary pack
@@ -15,9 +16,15 @@
 # log, Gradle log or crash report; it then prints "EXPECTED-FAIL", otherwise "FAIL wrong failure ...".
 # A control that fails for an unrelated reason (a dependency range, a download) proves nothing.
 #
-# WORLD=<save directory> (NeoForge only): copy that save into the run and join it at startup with
+# WORLD=<save directory> (NeoForge and Forge): copy that save into the run and join it at startup with
 # --quickPlaySingleplayer; PASS then also needs the in-world chat message ("[CHAT] [SlashGuard] protection
 # active ... Neutralised font hinting ... fhg-canary"). The save must be from the same Minecraft version.
+#
+# PRISM=1 (NeoForge and Forge): launch through Prism Launcher instead of the Gradle dev runtime, i.e. a
+# real loader install as a player has it. For a line whose dev runtime cannot start (ForgeGradle 7 on
+# Forge 1.21 / 51.x: "Module jopt.simple not found"). Builds instances/SG-Smoke-<loader>-<ver> in
+# PRISM_HOME (default ~/.local/share/PrismLauncher) and runs it with JAVA_HOME's java, using Prism's
+# default account; the same checks apply. The instance is deleted at the start of the next run.
 set -u
 loader=$1 ver=$2 jar=$(cd "$(dirname "$3")" && pwd)/$(basename "$3")
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -33,6 +40,8 @@ echo "SLASHGUARD-TEST: jar=$jar ($(ls -la "$jar" 2>&1))" >&2
 # Minecraft version of the run (NeoForge 21.4.161 -> 1.21.4, 21.0.x -> 1.21, 20.6.x -> 1.20.6)
 if [ "$loader" = neoforge ]; then
   mc=$(echo "$ver" | awk -F. '{ if ($2 == "0") print "1." $1; else print "1." $1 "." $2 }')
+elif [ "$loader" = forge ]; then
+  mc=${ver%%-*}
 else
   mc=$ver
 fi
@@ -45,6 +54,16 @@ case $mc in
 esac
 
 run=$root/smoke/runs/$loader-$ver
+if [ -n "${PRISM:-}" ]; then
+  case $loader in forge) uid=net.minecraftforge lv=${ver#*-} ;; neoforge) uid=net.neoforged lv=$ver ;;
+    *) echo "RESULT $loader $ver FAIL PRISM is supported on NeoForge and Forge runs only"; exit 1 ;; esac
+  inst_name=SG-Smoke-$loader-$ver inst=${PRISM_HOME:-$HOME/.local/share/PrismLauncher}/instances/SG-Smoke-$loader-$ver
+  rm -rf "$inst"; mkdir -p "$inst"; run=$inst/minecraft
+  printf '{"components": [{"uid": "net.minecraft", "version": "%s", "important": true}, {"uid": "%s", "version": "%s"}], "formatVersion": 1}\n' \
+    "$mc" "$uid" "$lv" > "$inst/mmc-pack.json"
+  printf '[General]\nConfigVersion=1.3\nInstanceType=OneSix\nname=%s\nOverrideJavaLocation=true\nJavaPath=%s\nAutomaticJava=false\nnotes=SlashGuard smoke/run.sh PRISM=1; safe to delete\n' \
+    "$inst_name" "$JAVA_HOME/bin/java" > "$inst/instance.cfg"
+fi
 rm -rf "$run"; mkdir -p "$run/mods" "$run/resourcepacks/fhg-canary" "$run/resourcepacks/fhg-plain"
 cp -R "$root/testpack/assets" "$run/resourcepacks/fhg-canary/"
 cp -R "$root/testpack-plain/assets" "$run/resourcepacks/fhg-plain/"
@@ -59,7 +78,7 @@ printf 'resourcePacks:["vanilla","file/fhg-plain","file/fhg-canary"]\nonboardAcc
 
 quickplay=
 if [ -n "${WORLD:-}" ]; then
-  [ "$loader" = neoforge ] || { echo "RESULT $loader $ver FAIL WORLD is supported on NeoForge runs only"; exit 1; }
+  [ "$loader" = fabric ] && { echo "RESULT $loader $ver FAIL WORLD is supported on NeoForge and Forge runs only"; exit 1; }
   mkdir -p "$run/saves" && cp -R "$WORLD" "$run/saves/sgworld" && quickplay=-Pquickplay=sgworld
 fi
 
@@ -70,15 +89,40 @@ if [ "$loader" = neoforge ]; then
   mkdir -p "$run/config" && printf 'earlyWindowControl = false\n' > "$run/config/fml.toml"
   cp "$jar" "$run/mods/"
   set -- -Ploader=neoforge -Pneoforge="$ver" -Pgamedir="$run" ${quickplay} :neoforge:runClient
+elif [ "$loader" = forge ]; then
+  # Forge has the same early loading window (fml.toml); off for the same reason as NeoForge
+  mkdir -p "$run/config" && printf 'earlyWindowControl = false\n' > "$run/config/fml.toml"
+  cp "$jar" "$run/mods/"
+  set -- -Pmc="$mc" -Pforge="${ver#*-}" -Pgamedir="$run" ${quickplay} runClient
 else
   set -- -Ploader=fabric -Pmc="$ver" -Ploader_version="${FABRIC_LOADER:-0.18.6}" -Pjar="$jar" -Pgamedir="$run" :fabric:prodClient
 fi
-"$root/gradlew" --no-daemon -p "$root/smoke" "$@" > "$run/gradle.log" 2>&1 &
+# Forge runs use the Forge build's wrapper: ForgeGradle 7 needs Gradle 9.3+ (forge/settings.gradle)
+# and smoke/forge is its own build (smoke/forge/settings.gradle)
+gw=$root/gradlew proj=$root/smoke; [ "$loader" = forge ] && gw=$root/forge/gradlew proj=$root/smoke/forge
+if [ -n "${PRISM:-}" ]; then
+  [ -z "$quickplay" ] || { echo "RESULT $loader $ver FAIL WORLD is not supported with PRISM"; exit 1; }
+  prismlauncher -l "$inst_name" > "$run/gradle.log" 2>&1 &
+else
+  "$gw" --no-daemon -p "$proj" "$@" > "$run/gradle.log" 2>&1 &
+fi
 gpid=$!
+# Is the client still running? Under Prism the launcher stays open after the game exits, so follow the
+# game's own java process (its command line holds the instance path) once it has appeared.
+seen=
+alive() {
+  if [ -n "${PRISM:-}" ]; then
+    if pgrep -f "instances/$inst_name/" >/dev/null; then seen=1; return 0; fi
+    [ -z "$seen" ] && kill -0 "$gpid" 2>/dev/null
+  else
+    kill -0 "$gpid" 2>/dev/null
+  fi
+}
 
 killtree() { for c in $(pgrep -P "$1"); do killtree "$c"; done; kill -9 "$1" 2>/dev/null; }
 finish() {
   killtree "$gpid"
+  [ -n "${PRISM:-}" ] && pkill -9 -f "instances/$inst_name/"
   result=$1
   if [ -n "${EXPECT_FAIL:-}" ]; then
     case $result in
@@ -97,13 +141,13 @@ log=$run/logs/latest.log t=0
 while [ $t -lt "$TIMEOUT" ]; do
   sleep 5; t=$((t + 5))
   ls "$run"/crash-reports/*.txt >/dev/null 2>&1 && finish "FAIL crash report: $(grep -m1 -E 'Description|Exception' "$run"/crash-reports/*.txt)"
-  kill -0 "$gpid" 2>/dev/null || finish "FAIL client/gradle exited: $(grep -m1 -E 'Exception|FAILED|Error' "$run/gradle.log" "$log" 2>/dev/null)"
+  alive || finish "FAIL client/gradle exited: $(grep -m1 -E 'Exception|FAILED|Error' "$run/gradle.log" "$log" 2>/dev/null)"
   [ -f "$log" ] || continue
   grep -q -E 'MixinApplyError|InvalidInjectionException|InjectionError|guard not applied|patch not applied' "$log" && finish "FAIL $(grep -m1 -E 'MixinApplyError|InvalidInjectionException|InjectionError|guard not applied|patch not applied' "$log")"
   if grep -q 'font-hinting: applied' "$log" && grep -q 'Sound engine started' "$log"; then
     sleep "$SETTLE"
     ls "$run"/crash-reports/*.txt >/dev/null 2>&1 && finish "FAIL crash after load: $(grep -m1 -E 'Description|Exception' "$run"/crash-reports/*.txt)"
-    kill -0 "$gpid" 2>/dev/null || finish "FAIL exited after load"
+    alive || finish "FAIL exited after load"
     grep -q 'Reloading ResourceManager:.*fhg-canary' "$log" || finish "FAIL canary pack not in the resource reload"
     grep -q 'Reloading ResourceManager:.*fhg-plain' "$log" || finish "FAIL plain pack not in the resource reload"
     # Alert layer: the startup line must log, and the startup reload must be summarised exactly once,

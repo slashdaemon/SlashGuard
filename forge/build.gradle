@@ -1,0 +1,25 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '7.0.42' apply false
+}
+
+// mod_version, archives_base_name and maven_group come from the main build's gradle.properties, so all
+// seven jars carry one version.
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+
+allprojects {
+    shared.each { k, v -> ext.set(k, v) }
+    version = shared.mod_version
+    group = shared.maven_group
+
+    tasks.withType(JavaCompile).configureEach {
+        it.options.release = 21
+        it.options.encoding = 'UTF-8'
+    }
+}
+
+// Copies the two Forge jars into the main build's dist/, beside the other five.
+tasks.register('collectJars', Copy) {
+    ['forge-1.20.6', 'forge-1.21.3'].each { from(project(":${it}").tasks.named('jar')) }
+    into file('../dist')
+}

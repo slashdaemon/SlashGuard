@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[50,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/slashdaemon/slashguard/issues"
+# Client-only: the server never needs it and vanilla/other clients can join either way
+clientSideOnly = true
+
+[[mods]]
+modId = "slashguard"
+version = "${version}"
+displayName = "SlashGuard"
+authors = "Slash"
+displayURL = "https://github.com/slashdaemon/slashguard"
+logoFile = "slashguard.png"
+displayTest = "IGNORE_ALL_VERSION"
+description = '''
+SlashGuard protects you from malicious resource packs, and tells you when it does. It disables TrueType font hinting wherever Minecraft 1.20.5 through 1.21.11 loads glyphs, so a booby-trapped font cannot reach FreeType's hinting interpreter (the "Minecraft2Shell" bug, fixed upstream in FreeType 2.15.0 but not backported to these versions). It reports which resource packs it neutralised and never sends data anywhere.
+'''
+
+[[dependencies.slashguard]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.slashguard]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_range}"
+ordering = "NONE"
+side = "CLIENT"

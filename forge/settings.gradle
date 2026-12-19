@@ -1,0 +1,13 @@
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+// The MinecraftForge jars build here, apart from the main build: ForgeGradle 7 needs Gradle 9.3+, and the
+// main build stays on Gradle 8.14 for Loom and ModDevGradle. Same shared source tree (../common), same
+// per-jar layout (../versions/forge-*). Run with this directory's own wrapper: forge/gradlew.
+rootProject.name = 'slashguard-forge'
+
+include 'forge-1.20.6'   // Forge 50 .. 52 (MC 1.20.6 .. 1.21.1)
+include 'forge-1.21.3'   // Forge 53 .. 61 (MC 1.21.3 .. 1.21.11)
+project(':forge-1.20.6').projectDir = file('../versions/forge-1.20.6')
+project(':forge-1.21.3').projectDir = file('../versions/forge-1.21.3')

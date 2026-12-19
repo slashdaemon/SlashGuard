@@ -2,7 +2,7 @@
 
 **SlashGuard protects you from malicious resource packs — and tells you when it does.**
 
-SlashGuard is a small client-side mod for **Minecraft 1.20.5 through 1.21.11** on **Fabric and NeoForge** (NeoForge from 1.20.6). It is a guard, not a general antivirus: it neutralises a specific, known class of attack and reports when it does so.
+SlashGuard is a small client-side mod for **Minecraft 1.20.5 through 1.21.11** on **Fabric, NeoForge and MinecraftForge** (NeoForge and Forge from 1.20.6). It is a guard, not a general antivirus: it neutralises a specific, known class of attack and reports when it does so.
 
 > **Status (December 2026).** SlashGuard mitigates **Minecraft2Shell**, a bug in the FreeType font library that a malicious resource pack could use to run code. The affected Minecraft versions still ship the buggy library and have no official patch. **No working public exploit is known for Minecraft 1.20.5–1.21.11 as of this date** — the [published proof of concept](https://github.com/bikini/minecraft2shell) is built for one binary, the FreeType 2.14.3 in Minecraft 26.3 for Windows, and its memory offsets and code addresses do not carry over. The bug itself does: FreeType 2.13.2, which these versions ship, has the same unchecked `Ins_SHZ` loop. SlashGuard exists because the underlying library is still unpatched, not because an attack is currently in the wild.
 
@@ -44,13 +44,17 @@ After that, a resource reload that loads such a font (joining a server with a re
 
 Put the jar for your Minecraft version and loader in your instance's `mods` folder. It is only needed on the client: servers don't need it, and players with or without it can join the same server.
 
-| Minecraft | Fabric | NeoForge |
-|---|---|---|
-| 1.20.5 – 1.21.1 | `slashguard-1.2.0-fabric-1.20.5-1.21.1.jar` | `slashguard-1.2.0-neoforge-1.20.6-1.21.1.jar` (1.20.6 and up) |
-| 1.21.2 – 1.21.8 | `slashguard-1.2.0-fabric-1.21.2-1.21.8.jar` | `slashguard-1.2.0-neoforge-1.21.2-1.21.11.jar` |
-| 1.21.9 – 1.21.11 | `slashguard-1.2.0-fabric-1.21.9-1.21.11.jar` | `slashguard-1.2.0-neoforge-1.21.2-1.21.11.jar` |
+| Minecraft | Fabric | NeoForge | Forge |
+|---|---|---|---|
+| 1.20.5 | `fabric-1.20.5-1.21.1` | — | — |
+| 1.20.6 – 1.21.1 | `fabric-1.20.5-1.21.1` | `neoforge-1.20.6-1.21.1` | `forge-1.20.6-1.21.1` |
+| 1.21.2 | `fabric-1.21.2-1.21.8` | `neoforge-1.21.2-1.21.11` | — |
+| 1.21.3 – 1.21.8 | `fabric-1.21.2-1.21.8` | `neoforge-1.21.2-1.21.11` | `forge-1.21.3-1.21.11` |
+| 1.21.9 – 1.21.11 | `fabric-1.21.9-1.21.11` | `neoforge-1.21.2-1.21.11` | `forge-1.21.3-1.21.11` |
 
-On NeoForge, Minecraft 1.20.5 isn't supported (NeoForge only ever released betas for it); use the Fabric jar there. The Fabric jars need only Fabric Loader, not Fabric API, so Quilt should load them too, but we have only tested them on Fabric. If you pick the wrong jar, the loader refuses it at startup with a version message. Minecraft 26.x doesn't need SlashGuard, because Mojang already ships the fixed FreeType there. MinecraftForge isn't supported.
+Each jar is named `slashguard-<version>-<loader>-<range>.jar`, e.g. `slashguard-1.3.0-forge-1.21.3-1.21.11.jar`.
+
+On NeoForge, Minecraft 1.20.5 isn't supported (NeoForge only ever released betas for it), and Forge never released builds for 1.20.5 or 1.21.2; use the Fabric jar there. The Fabric jars need only Fabric Loader, not Fabric API, so Quilt should load them too, but we have only tested them on Fabric. If you pick the wrong jar, the loader refuses it at startup with a version message. Minecraft 26.x doesn't need SlashGuard, because Mojang already ships the fixed FreeType there.
 
 ## How it works
 
@@ -79,7 +83,7 @@ We test with a harmless font instead of attack code:
 
 - `tools/make_test_font.py` builds `hint-canary.ttf`: one glyph, a plain box, whose hinting moves it 100 pixels up. The move needs all three kinds of TrueType program: the control-value program (`prep`) sets the distance, the font program (`fpgm`) defines the function that moves it, and the glyph's own program calls it. If the hinting code runs, the box jumps; if it doesn't, the box stays put.
 - **Unit tests** (`HintFlagsFreeTypeTest`) load that font with the same FreeType that Minecraft 1.20.5–1.21.11 ship (LWJGL 3.3.3, FreeType 2.13.2). With the load flags Minecraft uses (taken from 1.21.1) the box moves; with SlashGuard's settings it doesn't, and the measuring and drawing passes agree on its size.
-- **Boot tests** (`smoke/matrix.sh`) start a real client for every Minecraft version from 1.20.5 to 1.21.11 on Fabric and every NeoForge line from 20.6 to 21.11, each with the shipped jar, `testpack/` (a resource pack that draws every capital A with the canary font) and `testpack-plain/` (the same font with its font and control-value programs removed). Each one must log the startup check, reach the title screen (which draws an A through both patched calls), and report the startup reload exactly once, naming the canary pack and not the plain one. A negative control puts the NeoForge 1.20.6–1.21.1 jar on 1.21.3, and it must stop at startup with a mixin injection error, not some other failure.
+- **Boot tests** (`smoke/matrix.sh`) start a real client for every Minecraft version from 1.20.5 to 1.21.11 on Fabric, every NeoForge line from 20.6 to 21.11 and every MinecraftForge line from 1.20.6 to 1.21.11, each with the shipped jar, `testpack/` (a resource pack that draws every capital A with the canary font) and `testpack-plain/` (the same font with its font and control-value programs removed). Each one must log the startup check, reach the title screen (which draws an A through both patched calls), and report the startup reload exactly once, naming the canary pack and not the plain one. Two negative controls put the NeoForge and the Forge 1.20.6–1.21.1 jar on 1.21.3, and each must stop at startup with a mixin injection error, not some other failure.
 - **Interpreter coverage** (`tools/interpreter-coverage/run.sh`): builds upstream FreeType 2.13.2 with code coverage and loads 12,802 glyphs from the canary and 25 ordinary system fonts the way Minecraft does. With Minecraft's flags the bytecode interpreter runs 1.66 million instructions; with SlashGuard's flags it runs none, and its entry points (`fpgm`, `prep`, glyph programs) are never called.
 - **By eye:** in `./gradlew :versions:neoforge-1.20.6:runClient` (with the mod) the canary A sits on the line; in `runVanillaClient` (without it) the A is pushed out of place.
 
@@ -88,8 +92,9 @@ We test with a harmless font instead of attack code:
 Requires JDK 21.
 
 ```bash
-./gradlew build                # all five jars
+./gradlew build                # the five Fabric and NeoForge jars
 ./gradlew collectJars          # copy them to dist/
+(cd forge && ./gradlew build && ./gradlew collectJars)   # the two Forge jars (own build: ForgeGradle 7 needs Gradle 9.3+)
 ./gradlew test                 # unit tests: FreeType, sfnt reader, font definitions, summary
 smoke/matrix.sh               # boot tests: one real client per version (needs a desktop session)
 ```

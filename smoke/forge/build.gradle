@@ -1,0 +1,33 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+}
+
+// No sources: the client loads only Forge plus whatever run.sh put in <gamedir>/mods (the shipped jar).
+// Its own build: run with forge/gradlew -p smoke/forge (ForgeGradle 7 needs Gradle 9.3+); run.sh does this.
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+
+minecraft {
+    mappings channel: 'official', version: property('mc')
+    runs {
+        register('client') {
+            workingDir = file(property('gamedir'))
+            // run.sh WORLD=...: join that save directly, so the in-world chat message can be checked
+            def world = findProperty('quickplay')
+            if (world) {
+                args '--quickPlaySingleplayer', world.toString()
+            }
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${property('mc')}-${property('forge')}")
+}

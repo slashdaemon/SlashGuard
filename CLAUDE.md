@@ -1,22 +1,22 @@
 # CLAUDE.md
 
-SlashGuard: client-only mod (MIT, public `slashdaemon/slashguard`) for Minecraft 1.20.5 through 1.21.11 on Fabric and NeoForge (Quilt should load the Fabric jars, which use only Fabric Loader, but is not boot-tested). It does two things: it **guards** against known unpatched issues (starting with the Minecraft2Shell FreeType font-hinting bug, by adding `FT_LOAD_NO_HINTING | FT_LOAD_NO_AUTOHINT` to Minecraft's two `FT_Load_Glyph` calls) and it **alerts** — it reports which resource packs it neutralised, once per launch in chat and in the log. Releases go to GitHub Releases and are mirrored to CurseForge and Modrinth. MinecraftForge (LexForge) is out of scope.
+SlashGuard: client-only mod (MIT, public `slashdaemon/slashguard`) for Minecraft 1.20.5 through 1.21.11 on Fabric, NeoForge and MinecraftForge (Quilt should load the Fabric jars, which use only Fabric Loader, but is not boot-tested). It does two things: it **guards** against known unpatched issues (starting with the Minecraft2Shell FreeType font-hinting bug, by adding `FT_LOAD_NO_HINTING | FT_LOAD_NO_AUTOHINT` to Minecraft's two `FT_Load_Glyph` calls) and it **alerts** — it reports which resource packs it neutralised, once per launch in chat and in the log. Releases go to GitHub Releases and are mirrored to CurseForge and Modrinth. MinecraftForge (LexForge) is supported from 1.20.6 (owner, 2026-12-19); Forge has no 1.20.5 or 1.21.2 build.
 
 **Owner decision reversed (2026-12).** Earlier notes recorded a deliberate choice *not* to be on CurseForge/Modrinth (owner decisions 2026-11-25). That is superseded: a modpack bundling the jar as an override was rejected because the project was not on CurseForge or the Non-CurseForge approved list. SlashGuard is published on both stores. `TBA/scripts/audit-artifacts.py` `ALLOWED_OVERRIDES` encodes the old rule and must be updated to match (that script lives in the TBA repo, not here).
 
-SlashGuard 1.2.0 is the first public release. `1.0.0` and `1.1.0` were internal research milestones, never distributed, and nobody adopted the old `fonthintguard` ID — so there is **no** `provides` alias, legacy-ID fallback or migration code, and there must not be one.
+SlashGuard 1.2.0 was the first public build (GitHub only); **1.3.0 is the first release on CurseForge and Modrinth**, and its changelog entry is written to stand on its own. `1.0.0` and `1.1.0` were internal research milestones, never distributed, and nobody adopted the old `fonthintguard` ID — so there is **no** `provides` alias, legacy-ID fallback or migration code, and there must not be one.
 
 ## Layout
 
-One source tree, five jars. No per-version copies of logic.
+One source tree, seven jars. No per-version copies of logic.
 
 | Path | What |
 |---|---|
 | `common/src/main` | `SlashGuard` (startup + tick), `alert/` (`AlertReporter`, `FontScan`, `FontAttribution`, `FontDefinitionFile`, `FontLocations`, `SfntTables`), `HintFlags`, `guard/` (`Guard`, `GuardRegistry`, `GuardResult`, `GuardedFontHint`), `guard/fonthint/FontHintGuard`, `mixin/NativeImageMixin`, `mixin/ClientTickMixin`, `mixin/FontResourceStackMixin`, `slashguard.mixins.json` |
 | `common/src/getglyph`, `common/src/loadglyph` | Per-era: `TrueTypeGlyphProviderMixin` (the metrics pass) |
 | `common/src/test` | Unit tests (root project): `HintFlagsFreeTypeTest`, `SfntTablesTest`, `alert/FontDefinitionFileTest`, `alert/FontScanTest`. The root project compiles only the Minecraft-free classes (`HintFlags`, `SfntTables`, `FontDefinitionFile`, `FontScan`); keep testable logic in those |
-| `fabric/`, `neoforge/` | Loader entry point + metadata; both call `SlashGuard.init()` |
-| `gradle/fabric.gradle`, `gradle/neoforge.gradle` | Shared per-loader build; `versions/<name>/gradle.properties` holds the coordinates, `glyph_era` and the shipped range |
+| `fabric/`, `neoforge/`, `forge/` | Loader entry point + metadata; each calls `SlashGuard.init()`. `forge/` is also its own Gradle build (`forge/settings.gradle`, `forge/gradlew` on Gradle 9.3.1): ForgeGradle 7 needs Gradle 9.3+, the main build stays on 8.14 for Loom and ModDevGradle |
+| `gradle/fabric.gradle`, `gradle/neoforge.gradle`, `gradle/forge.gradle` | Shared per-loader build; `versions/<name>/gradle.properties` holds the coordinates, `glyph_era` and the shipped range |
 | `smoke/` | Boot test harness (separate Gradle build): `run.sh` one client, `matrix.sh` every version |
 | `testpack/`, `testpack-plain/` | Smoke resource packs: the canary font (must be reported) and the same font without `fpgm`/`prep` (must not be) |
 | `tools/` | `make_test_font.py` (canary, fontTools), `strip_hint_programs.py` (plain variant, stdlib), `interpreter-coverage/` (gcov-instrumented FreeType 2.13.2: proves the bytecode interpreter never runs under our flags; Linux node) |
@@ -27,6 +27,8 @@ One source tree, five jars. No per-version copies of logic.
 |---|---|---|---|---|
 | `neoforge-1.20.6-1.21.1` | NeoForge 20.6–21.1 | 21.1.265 | `getGlyph` | call moved at 1.21.2; NeoForge 20.5 is beta-only and ModDevGradle cannot resolve it, so it is left out (Fabric covers MC 1.20.5) |
 | `neoforge-1.21.2-1.21.11` | NeoForge 21.2–21.11 | 21.11.48 | `loadGlyph` | |
+| `forge-1.20.6-1.21.1` | Forge 50–52 (MC 1.20.6, 1.21, 1.21.1) | 1.21.1-52.1.22 | `getGlyph` | as NeoForge; there is no Forge for MC 1.20.5 |
+| `forge-1.21.3-1.21.11` | Forge 53–61 (MC 1.21.3–1.21.11) | 1.21.11-61.2.6 | `loadGlyph` | no Forge exists for MC 1.21.2 |
 | `fabric-1.20.5-1.21.1` | 1.20.5–1.21.1 | 1.21.1 | `getGlyph` `method_2040` → `class_379` | |
 | `fabric-1.21.2-1.21.8` | 1.21.2–1.21.8 | 1.21.8 | `loadGlyph` `method_61902` → `class_379` | |
 | `fabric-1.21.9-1.21.11` | 1.21.9–1.21.11 | 1.21.11 | `loadGlyph` `method_61902` → `class_11759` | `GlyphInfo` became `UnbakedGlyph`; Loom writes full intermediary descriptors into the mixin |
@@ -85,20 +87,23 @@ Never on this PC (mindfulent). Use a fleet node (`fleet` skill): `bin/fleet sync
 ./gradlew build          # run each task separately: chained, a failed build hides behind collectJars
 ./gradlew test
 ./gradlew collectJars    # five jars in dist/
-smoke/matrix.sh                    # boots every MC version / NeoForge line; smoke/runs/results.txt
+(cd forge && ./gradlew build && ./gradlew collectJars)   # the two Forge jars, into the same dist/
+smoke/matrix.sh                    # boots every MC version / NeoForge line / Forge line; ONLY=forge etc. for one loader
 ```
 
-`smoke/run.sh` boots one real client with one shipped jar and the canary and plain packs enabled. PASS means the startup check logged, both packs were in the resource reload, the client survived the title screen (which draws a capital A through both patched calls), and the startup reload was summarised exactly once, naming `file/fhg-canary [installed by you]` and not `fhg-plain`. `matrix.sh` ends with a negative control: the getGlyph-era jar forced onto 1.21.3 must print `EXPECTED-FAIL`, i.e. fail with a mixin injection error (`EXPECT_FAIL` regex), not for any other reason. Clear `build/`, `versions/*/build` and `dist/` after a source-layout change: Gradle can call stale classes up to date. Run the matrix before every release.
+`smoke/run.sh` boots one real client with one shipped jar and the canary and plain packs enabled. PASS means the startup check logged, both packs were in the resource reload, the client survived the title screen (which draws a capital A through both patched calls), and the startup reload was summarised exactly once, naming `file/fhg-canary [installed by you]` and not `fhg-plain`. `matrix.sh` has two negative controls, one NeoForge and one Forge: the getGlyph-era jar forced onto 1.21.3 must print `EXPECTED-FAIL`, i.e. fail with a mixin injection error (`EXPECT_FAIL` regex), not for any other reason. Clear `build/`, `versions/*/build` and `dist/` after a source-layout change: Gradle can call stale classes up to date. Run the matrix before every release.
+
+Forge 1.21 (51.0.33) cannot run from ForgeGradle 7's dev runtime (`Module jopt.simple not found`, a ForgeGradle problem, not the mod). Boot it through Prism instead: `PRISM=1 smoke/run.sh forge 1.21-51.0.33 <jar>` builds a throwaway Prism instance `SG-Smoke-forge-<ver>` and needs a signed-in Prism account, plus `XAUTHORITY` and `WAYLAND_DISPLAY` on ubuntubox. `WORLD` is not supported with `PRISM`. Delete the instance afterwards.
 
 The unit tests need `common/src/test/resources/hint-canary.ttf`, made by `tools/make_test_font.py` (fontTools) and committed. Regenerate it only if the script changes, and copy it to `testpack/assets/minecraft/font/` too. `plain.ttf` (test resources and `testpack-plain/assets/slashguard/font/`) is the canary with `fpgm`/`prep` stripped by `tools/strip_hint_programs.py` (stdlib only); regenerate it whenever the canary changes. The smoke run loads both packs: the canary must be named, the plain pack must not.
 
 ## Per-release checklist
 
 1. `./gradlew build`, `test`, `collectJars` (separately) on a fleet node (never mindfulent).
-2. `smoke/matrix.sh` full run with the current artefacts; every line PASS and the negative control `EXPECTED-FAIL`.
-3. Run `WORLD=<save of the same MC version> smoke/run.sh neoforge ...` once (joins the save with `--quickPlaySingleplayer`) and check the `[SlashGuard] protection active … Neutralised font hinting …` chat message appears (the matrix stops at the title screen, so it verifies the log lines only).
+2. `smoke/matrix.sh` full run with the current artefacts; every line PASS and both negative controls `EXPECTED-FAIL` (Forge 1.21 via `PRISM=1`, see above).
+3. Run `WORLD=<save of the same MC version> smoke/run.sh neoforge|forge ...` once per loader (on Forge use 1.21.11: Forge 1.21.1-52.1.22 crashes on a fresh world with no mods at all, `Can not retrieve LootModifierManager until resources have loaded once`, after our chat message has shown; checked 2026-12-19) (joins the save with `--quickPlaySingleplayer`) and check the `[SlashGuard] protection active … Neutralised font hinting …` chat message appears (the matrix stops at the title screen, so it verifies the log lines only).
 4. Bump `mod_version`; add a `CHANGELOG.md` entry (the first public entry is `1.2.0`).
-5. Create the GitHub release with all five jars.
+5. Create the GitHub release with all seven jars.
 6. Upload each jar to CurseForge and Modrinth as a **version**, tagged with the correct loader and MC range, with the changelog.
 7. Update the "Status (date)" block in README and the listings.
 

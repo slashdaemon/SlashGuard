@@ -1,6 +1,6 @@
 name: Publish to stores
 
-# Uploads the five jars of an existing GitHub release (tag v<version>) to Modrinth and/or CurseForge,
+# Uploads the seven jars of an existing GitHub release (tag v<version>) to Modrinth and/or CurseForge,
 # one store version per jar, with the CHANGELOG.md section as the changelog. Started by hand only.
 #
 # GitHub-hosted runner on purpose: CurseForge uploads never go out from the home connection (owner's
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Mod version; the v<version> GitHub release must hold all five jars"
+        description: "Mod version; the v<version> GitHub release must hold all seven jars"
         required: true
       store:
         description: "Which store"
@@ -18,7 +18,7 @@ on:
         options: [modrinth, curseforge, both]
         default: modrinth
       only:
-        description: "Comma-separated jar labels, e.g. fabric-1.21.2-1.21.8 (blank = all five)"
+        description: "Comma-separated jar labels, e.g. fabric-1.21.2-1.21.8 (blank = all seven)"
         default: ""
       dry_run:
         description: "Print what would be uploaded; upload nothing"

@@ -1,0 +1,67 @@
+// Shared build for the two MinecraftForge jars (versions/forge-*). Forge 1.20.6+ runs on Mojang names in
+// production (ForgeProdLaunchHandler.getNaming() = "mcp"), like NeoForge: no SRG, no refmap, and the
+// mixins target methods by name, so one jar covers every Forge line of its glyph era:
+//   getglyph  Forge 50-52 (MC 1.20.6, 1.21, 1.21.1)
+//   loadglyph Forge 53-61 (MC 1.21.3 .. 1.21.11; there is no Forge for 1.21.2)
+// The entry point registers no events, so EventBus 6 vs 7 (from ~1.21.6) does not matter.
+def root = rootProject.projectDir.parentFile   // forge/ is its own build; the repo root is its parent
+
+base {
+    archivesName = project.archives_base_name
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ["${root}/common/src/main/java", "${root}/forge/src/main/java"]
+        java.srcDir("${root}/common/src/${project.glyph_era}/java")
+        resources.srcDirs = ["${root}/common/src/main/resources", "${root}/forge/src/main/resources"]
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+minecraft {
+    mappings channel: 'official', version: project.minecraft_version
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
+}
+
+jar {
+    // slashguard-1.2.0-forge-1.20.6-1.21.1.jar
+    archiveFileName = "${project.archives_base_name}-${project.mod_version}-forge-${project.range_label}.jar"
+    // Forge has no [[mixins]] key in mods.toml: Mixin finds the config through the manifest
+    manifest.attributes('MixinConfigs': 'slashguard.mixins.json')
+    from("${root}/LICENSE") {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+}
+
+processResources {
+    def props = [
+            version        : project.mod_version,
+            forge_range    : project.forge_range,
+            minecraft_range: project.minecraft_range,
+    ]
+    inputs.properties props
+
+    filesMatching("META-INF/mods.toml") {
+        expand props
+    }
+    // Forge 1.20.6 (50.x) ships Mixin 0.8.5, which does not know compatibilityLevel JAVA_21 and refuses the
+    // whole config ("specifies compatibility level JAVA_21 which is not recognised"). The Forge jars declare
+    // JAVA_17; the Fabric and NeoForge jars keep JAVA_21.
+    filesMatching("slashguard.mixins.json") {
+        filter { it.replace('"JAVA_21"', '"JAVA_17"') }
+    }
+}

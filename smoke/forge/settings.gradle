@@ -1,0 +1,9 @@
+plugins {
+    // 1.0.0, not the 0.10.0 in smoke/settings.gradle: 0.10.0 refers to JvmVendorSpec.IBM_SEMERU, which
+    // Gradle 9 removed, and ForgeGradle 7 needs Gradle 9.3+ (runClient fails to configure with 0.10.0)
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+// Forge boot runs are their own build (run with forge/gradlew -p smoke/forge), apart from the Fabric and
+// NeoForge harness in smoke/, which stays on Gradle 8.14.
+rootProject.name = 'slashguard-smoke-forge'

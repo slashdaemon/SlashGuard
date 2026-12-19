@@ -1,9 +1,31 @@
 # Changelog
 
-## [1.2.0] — first public release
+## [1.3.0] — first release on CurseForge and Modrinth
 
-SlashGuard 1.2.0 is the first release published to CurseForge and Modrinth. It is the same font
-guard as before, renamed, with a multi-guard architecture and an alert layer on top.
+SlashGuard is a client-side guard for Minecraft 1.20.5–1.21.11 against Minecraft2Shell, the FreeType
+font-hinting bug that these versions still ship unpatched. This is its first release on CurseForge and
+Modrinth.
+
+- **Guard.** Turns off TrueType font hinting at both places Minecraft loads a glyph
+  (`FT_LOAD_NO_HINTING | FT_LOAD_NO_AUTOHINT`), so a font's hinting bytecode never runs. Fonts still
+  load and display. If the guard can't be applied on your version, the game stops at startup with a
+  clear error instead of running unprotected. No settings and no off switch.
+- **Alerts.** At startup the log says `[SlashGuard] protection active`. After each resource reload, if a
+  pack supplied a TrueType font carrying a hinting program, the log names the packs and says whether each
+  came from the server you joined or was installed by you. The first time you are in a world each launch,
+  one chat message repeats this; later reloads with something to report add one line each. Nothing
+  leaves your computer.
+- **New: MinecraftForge.** Two Forge jars join the Fabric and NeoForge ones: Forge 1.20.6–1.21.1 and
+  1.21.3–1.21.11 (Forge has no 1.20.5 or 1.21.2 build).
+- **Mod icon** in the mod list (NeoForge's and Forge's Mods screen, Mod Menu on Fabric).
+- Seven jars, all client-only: Fabric 1.20.5–1.21.1, 1.21.2–1.21.8 and 1.21.9–1.21.11; NeoForge
+  1.20.6–1.21.1 and 1.21.2–1.21.11; Forge 1.20.6–1.21.1 and 1.21.3–1.21.11.
+
+## [1.2.0] — GitHub release only
+
+The first public build, published on GitHub only; 1.3.0 is the first release on the mod stores. It is
+the same font guard as the internal builds below, renamed, with a multi-guard architecture and an alert
+layer on top.
 
 - **Renamed to SlashGuard.** Mod ID `slashguard` (Fabric and NeoForge), Java package
   `dev.blockacademy.slashguard`, mixin config `slashguard.mixins.json`, log prefix `[SlashGuard]`,
@@ -17,8 +39,6 @@ guard as before, renamed, with a multi-guard architecture and an alert layer on 
   packs, saying which came from the server you joined and which you installed. The first time you are
   in a world each launch, one chat message repeats the protection line and the latest summary; later
   reloads with a summary add one chat line each. Vanilla is never named. Nothing leaves the machine.
-- **Mod icon.** SlashGuard now shows its shield in the mod list (NeoForge's Mods screen, Mod Menu
-  on Fabric).
 - Startup log line is now per guard:
   `[SlashGuard] font-hinting: applied (2 sites, flags 0x8002)`.
 - Same five jars and same Minecraft support: Fabric 1.20.5–1.21.1, 1.21.2–1.21.8 and 1.21.9–1.21.11;

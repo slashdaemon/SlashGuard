@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload the five SlashGuard jars to Modrinth or CurseForge, one store version per jar.
+"""Upload the seven SlashGuard jars to Modrinth or CurseForge, one store version per jar.
 
 Run by .github/workflows/publish.yml on a GitHub-hosted runner (CurseForge uploads never go out from
 the home connection). Standard library only, so the release path pulls in no third-party packages.
@@ -41,8 +41,12 @@ JARS = {
     "neoforge-1.20.6-1.21.1": ("neoforge", ["1.20.6", "1.21", "1.21.1"]),
     "neoforge-1.21.2-1.21.11": ("neoforge", ["1.21.2", "1.21.3", "1.21.4", "1.21.5", "1.21.6", "1.21.7",
                                              "1.21.8", "1.21.9", "1.21.10", "1.21.11"]),
+    # MinecraftForge has no 1.20.5 or 1.21.2 build
+    "forge-1.20.6-1.21.1": ("forge", ["1.20.6", "1.21", "1.21.1"]),
+    "forge-1.21.3-1.21.11": ("forge", ["1.21.3", "1.21.4", "1.21.5", "1.21.6", "1.21.7", "1.21.8", "1.21.9",
+                                       "1.21.10", "1.21.11"]),
 }
-LOADER_NAME = {"fabric": "Fabric", "neoforge": "NeoForge"}  # Quilt is untested: not tagged
+LOADER_NAME = {"fabric": "Fabric", "neoforge": "NeoForge", "forge": "Forge"}  # Quilt is untested: not tagged
 
 
 def request(method, url, headers=None, body=None, content_type=None):
@@ -158,7 +162,7 @@ def curseforge(jars, version, changelog, token, dry):
     catalog = {(v["gameVersionTypeID"], v["name"]): v["id"] for v in json.loads(body)}
 
     def tag_id(name):
-        if name in ("Fabric", "NeoForge"):
+        if name in ("Fabric", "NeoForge", "Forge"):
             slug = "modloader"
         elif name == "Client":
             slug = "environment"
@@ -205,7 +209,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--store", required=True, choices=["modrinth", "curseforge"])
     ap.add_argument("--version", required=True)
-    ap.add_argument("--jars", required=True, help="directory holding the five release jars")
+    ap.add_argument("--jars", required=True, help="directory holding the seven release jars")
     ap.add_argument("--only", default="", help="comma-separated jar labels, e.g. fabric-1.21.2-1.21.8")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
